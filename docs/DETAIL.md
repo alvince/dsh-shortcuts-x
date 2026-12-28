@@ -4,9 +4,9 @@
 
 ## 切换区域
 
-`area.previous` / `area.next` 按「左侧边栏 → 对话 → 右侧边栏」的顺序移动焦点并首尾循环。目标区域折叠时会先展开；对话区落到当前会话的输入框，左侧边栏落到当前导航项，右侧边栏落到当前活动的面板。它们只在 page 与 terminal 区域生效，不接管可编辑输入框里的 Option+←/→ 文本导航。
+`area.previous` / `area.next` 按「左侧边栏 → 对话 → 右侧边栏」的顺序移动焦点并首尾循环。目标区域折叠时会先展开；对话区落到当前会话的输入框，左侧边栏落到当前导航项，右侧边栏落到当前活动的面板。它们在 page、terminal 与对话输入框（`[data-composer-input]`）生效，其它可编辑输入框不接管。
 
-默认绑定：桌面 macOS 的 `Option+←` / `Option+→`，桌面 Windows 的 `Alt+←` / `Alt+→`。其它 profile 没有默认绑定，因为 DSH 把方向键列为保留键。
+默认绑定：桌面 macOS 的 `Option+Command+[` / `Option+Command+]`，桌面 Windows 的 `Alt+←` / `Alt+→`。其它 profile 没有默认绑定。
 
 ## 切换当前区域的标签页
 

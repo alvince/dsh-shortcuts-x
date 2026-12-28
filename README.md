@@ -6,12 +6,12 @@
 
 | 命令 | 默认快捷键 | 默认启用的 profile |
 | --- | --- | --- |
-| 上一个区域 `area.previous` | macOS：`Option+←`；Windows：`Alt+←` | `desktop:macos`、`desktop:windows` |
-| 下一个区域 `area.next` | macOS：`Option+→`；Windows：`Alt+→` | `desktop:macos`、`desktop:windows` |
+| 上一个区域 `area.previous` | macOS：`Option+Command+[`；Windows：`Alt+←` | `desktop:macos`、`desktop:windows` |
+| 下一个区域 `area.next` | macOS：`Option+Command+]`；Windows：`Alt+→` | `desktop:macos`、`desktop:windows` |
 | 上一个标签页 `tab.previous` | macOS：`Command+Shift+[`；Windows / Linux：`Ctrl+Shift+[` | `desktop:macos`、`desktop:windows`、`desktop:linux`、`web:macos`、`web:windows` |
 | 下一个标签页 `tab.next` | macOS：`Command+Shift+]`；Windows / Linux：`Ctrl+Shift+]` | 与上一行相同 |
 
-区域按 **左侧边栏 → 对话 → 右侧边栏** 的顺序排列，首尾循环：从右侧边栏按「下一个区域」回到左侧边栏，从左侧边栏按「上一个区域」到右侧边栏。区域快捷键只在页面与终端区域生效，不接管可编辑的输入框（在输入框里 `Option+←/→` 仍是按词移动光标）。焦点落在目标区域里可继续操作的位置：
+区域按 **左侧边栏 → 对话 → 右侧边栏** 的顺序排列，首尾循环：从右侧边栏按「下一个区域」回到左侧边栏，从左侧边栏按「上一个区域」到右侧边栏。区域快捷键在页面、终端与对话输入框（conversation composer）生效，其它可编辑输入框不接管。焦点落在目标区域里可继续操作的位置：
 
 - 对话：当前会话的输入框（带上次的光标位置）；
 - 左侧边栏：当前选中的导航项，没有时落在侧边栏开关上（侧边栏折叠时先展开）；
@@ -27,7 +27,7 @@
 
 DSH 的快捷键校验器在非桌面 macOS / Windows profile 上把方向键列为保留键，Web 的 Linux profile 又不接受方括号组合，所以：
 
-- 区域切换默认只在 `desktop:macos`、`desktop:windows` 注册；
+- 区域切换默认只在 `desktop:macos`、`desktop:windows` 注册（macOS 用 `Option+Command+[` / `Option+Command+]`，Windows 用 `Alt+←` / `Alt+→`）；
 - 标签页切换在 `desktop:linux` 有默认值，但不给 `web:linux` 注册默认值。
 
 这些是 DSH 自身的绑定规则，设置的默认值在启用时就会校验，不能绕过。

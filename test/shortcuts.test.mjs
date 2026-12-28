@@ -12,7 +12,7 @@ function loadPlugin() {
   return definition.factory(() => { throw new Error('client factory must not require modules') })
 }
 
-function captureCommands() {
+function captureCommands(sessionId) {
   const plugin = loadPlugin()
   const commands = []
   const ctx = {
@@ -25,7 +25,7 @@ function captureCommands() {
     },
     effect(callback) { callback(); return () => {} },
     sidebarRight: {
-      mounted: { getSnapshot: () => undefined },
+      mounted: { getSnapshot: () => sessionId },
       isExpanded: () => false,
       toggleExpanded() {},
     },
@@ -56,11 +56,13 @@ function test_apply_registers_four_global_commands_with_expected_defaults() {
   }
 
   const area = commands.filter((command) => command.id.startsWith('area.'))
-  for (const command of area) assert.deepEqual(command.regions, ['page', 'terminal'])
+  for (const command of area) assert.deepEqual(command.regions, ['page', 'editable', 'terminal'])
   for (const command of area) {
     assert.deepEqual(Object.keys(command.defaults).sort(), ['desktop:macos', 'desktop:windows'])
   }
-  assert.deepEqual(commands[0].defaults['desktop:macos'], { code: 'ArrowLeft', modifiers: ['alt'] })
+  assert.deepEqual(commands[0].defaults['desktop:macos'], { code: 'BracketLeft', modifiers: ['primary', 'alt'] })
+  assert.deepEqual(commands[1].defaults['desktop:macos'], { code: 'BracketRight', modifiers: ['primary', 'alt'] })
+  assert.deepEqual(commands[0].defaults['desktop:windows'], { code: 'ArrowLeft', modifiers: ['alt'] })
   assert.deepEqual(commands[1].defaults['desktop:windows'], { code: 'ArrowRight', modifiers: ['alt'] })
 
   const tab = commands.filter((command) => command.id.startsWith('tab.'))
@@ -87,6 +89,25 @@ function test_area_commands_pass_on_editable_region() {
 }
 
 test('test_area_commands_pass_on_editable_region', test_area_commands_pass_on_editable_region)
+
+function test_area_commands_allow_composer_editable_and_pass_other_editables() {
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  const composerTarget = { closest: (selector) => (selector === '[data-composer-input]' ? {} : null) }
+  const plainTarget = { closest: () => null }
+  try {
+    globalThis.document = { activeElement: null, querySelector: () => null }
+    const commands = captureCommands('session-1')
+    for (const command of commands.filter((item) => item.id.startsWith('area.'))) {
+      assert.equal(command.resolve({ region: 'editable', target: composerTarget }).status, 'handled')
+      assert.deepEqual(command.resolve({ region: 'editable', target: plainTarget }), { status: 'pass' })
+    }
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document
+    else Object.defineProperty(globalThis, 'document', previousDocument)
+  }
+}
+
+test('test_area_commands_allow_composer_editable_and_pass_other_editables', test_area_commands_allow_composer_editable_and_pass_other_editables)
 
 function test_step_index_wraps_in_both_directions() {
   const { stepIndex } = loadPlugin().testing

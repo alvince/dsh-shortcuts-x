@@ -13,7 +13,7 @@ window.__ModuleLoader__.load({
     const NS = 'dshAreaTabShortcuts'
     const AREA_ORDER = ['left', 'conversation', 'right']
     const ALL_REGIONS = ['page', 'editable', 'terminal']
-    const AREA_REGIONS = ['page', 'terminal']
+    const AREA_REGIONS = ALL_REGIONS
     const NOTICE_ID = 'dsh-area-tab-shortcuts-notice'
     let noticeTimer = null
 
@@ -191,10 +191,11 @@ window.__ModuleLoader__.load({
     }
 
     function areaDefaults(direction) {
-      const code = direction < 0 ? 'ArrowLeft' : 'ArrowRight'
+      const arrowCode = direction < 0 ? 'ArrowLeft' : 'ArrowRight'
+      const bracketCode = direction < 0 ? 'BracketLeft' : 'BracketRight'
       return {
-        'desktop:macos': { code, modifiers: ['alt'] },
-        'desktop:windows': { code, modifiers: ['alt'] },
+        'desktop:macos': { code: bracketCode, modifiers: ['primary', 'alt'] },
+        'desktop:windows': { code: arrowCode, modifiers: ['alt'] },
       }
     }
 
@@ -221,8 +222,9 @@ window.__ModuleLoader__.load({
         regions: AREA_REGIONS,
         modals: [],
         resolve(context) {
-          // Desktop macOS/Windows priority bypasses the regions filter, so opt out here too.
-          if (context.region === 'editable') return { status: 'pass' }
+          // Desktop macOS/Windows priority bypasses the regions filter; only the conversation composer opts in.
+          const inComposer = isElement(context.target) && context.target.closest('[data-composer-input]') !== null
+          if (context.region === 'editable' && !inComposer) return { status: 'pass' }
           const doc = document
           const current = areaOf(doc, context.target)
           const destination = AREA_ORDER[(AREA_ORDER.indexOf(current) + direction + AREA_ORDER.length) % AREA_ORDER.length]

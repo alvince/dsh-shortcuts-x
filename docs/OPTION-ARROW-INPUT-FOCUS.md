@@ -1,5 +1,9 @@
 # 输入框聚焦时 Option+Right 被吞掉的调研
 
+> **历史记录（已完成）**：本文记录改动前的调研。此后 area 快捷键按方案 A 实装：macOS 默认键改为
+> `Option+Command+[` / `Option+Command+]`，`buildAreaCommand.resolve` 仅对 conversation composer
+> （`[data-composer-input]`）的 editable 放行。文中的默认值与 `client.js` 行号描述的是改动前状态。
+
 （源码调研，未做真实按键验证。）
 
 ## 结论
