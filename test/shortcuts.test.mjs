@@ -79,6 +79,15 @@ function test_apply_registers_four_global_commands_with_expected_defaults() {
 
 test('test_apply_registers_four_global_commands_with_expected_defaults', test_apply_registers_four_global_commands_with_expected_defaults)
 
+function test_area_commands_pass_on_editable_region() {
+  const commands = captureCommands()
+  for (const command of commands.filter((item) => item.id.startsWith('area.'))) {
+    assert.deepEqual(command.resolve({ region: 'editable', target: null }), { status: 'pass' })
+  }
+}
+
+test('test_area_commands_pass_on_editable_region', test_area_commands_pass_on_editable_region)
+
 function test_step_index_wraps_in_both_directions() {
   const { stepIndex } = loadPlugin().testing
   assert.equal(stepIndex(0, 3, 1), 1)

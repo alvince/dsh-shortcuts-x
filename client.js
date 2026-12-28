@@ -221,6 +221,8 @@ window.__ModuleLoader__.load({
         regions: AREA_REGIONS,
         modals: [],
         resolve(context) {
+          // Desktop macOS/Windows priority bypasses the regions filter, so opt out here too.
+          if (context.region === 'editable') return { status: 'pass' }
           const doc = document
           const current = areaOf(doc, context.target)
           const destination = AREA_ORDER[(AREA_ORDER.indexOf(current) + direction + AREA_ORDER.length) % AREA_ORDER.length]
