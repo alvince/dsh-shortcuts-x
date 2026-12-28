@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Area and tab shortcuts",
+    "description": "Adds keyboard shortcuts for switching top-level areas and the tabs in the current area, and restores conversation input focus when the right sidebar collapses.",
+    "detail": "docs/DETAIL.md"
+  }
+}
