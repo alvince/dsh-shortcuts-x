@@ -1,4 +1,4 @@
 - insert:
-    - id: area-tab-shortcuts
-      name: dsh-area-tab-shortcuts
+    - id: shortcuts-x
+      name: dsh-shortcuts-x
       config: {}

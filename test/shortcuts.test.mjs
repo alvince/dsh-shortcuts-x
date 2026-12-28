@@ -8,7 +8,7 @@ function loadPlugin() {
   let definition
   const window = { __ModuleLoader__: { load(value) { definition = value } } }
   new Function('window', source)(window)
-  assert.equal(definition.id, 'dsh-area-tab-shortcuts')
+  assert.equal(definition.id, 'dsh-shortcuts-x')
   return definition.factory(() => { throw new Error('client factory must not require modules') })
 }
 
@@ -37,14 +37,14 @@ function captureCommands(sessionId) {
   return commands
 }
 
-function test_plugin_module_exposes_area_tab_shortcuts_name() {
+function test_plugin_module_exposes_shortcuts_x_name() {
   const plugin = loadPlugin()
-  assert.equal(plugin.name, 'dsh-area-tab-shortcuts')
+  assert.equal(plugin.name, 'dsh-shortcuts-x')
   assert.equal(typeof plugin.apply, 'function')
   assert.deepEqual([...plugin.inject].sort(), ['conversation', 'layout', 'locale', 'sessions', 'shortcuts', 'sidebarRight'].sort())
 }
 
-test('test_plugin_module_exposes_area_tab_shortcuts_name', test_plugin_module_exposes_area_tab_shortcuts_name)
+test('test_plugin_module_exposes_shortcuts_x_name', test_plugin_module_exposes_shortcuts_x_name)
 
 function test_apply_registers_four_global_commands_with_expected_defaults() {
   const commands = captureCommands()

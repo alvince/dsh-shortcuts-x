@@ -1,4 +1,4 @@
-# dsh-area-tab-shortcuts
+# dsh-shortcuts-x
 
 为 DeepSeek Harness（DSH）增加顶层区域切换与区域内标签页切换的键盘快捷键，并在右侧边栏收起后把焦点还给对话输入框。
 

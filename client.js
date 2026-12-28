@@ -1,20 +1,20 @@
 /**
- * dsh-area-tab-shortcuts web client: keyboard commands for switching top-level
+ * dsh-shortcuts-x web client: keyboard commands for switching top-level
  * areas and the tabs inside the current area, plus conversation input focus
  * restoration after the right sidebar collapses.
  */
 
 window.__ModuleLoader__.load({
-  id: 'dsh-area-tab-shortcuts',
+  id: 'dsh-shortcuts-x',
   factory() {
     'use strict'
 
-    const NAME = 'dsh-area-tab-shortcuts'
-    const NS = 'dshAreaTabShortcuts'
+    const NAME = 'dsh-shortcuts-x'
+    const NS = 'dshShortcutsX'
     const AREA_ORDER = ['left', 'conversation', 'right']
     const ALL_REGIONS = ['page', 'editable', 'terminal']
     const AREA_REGIONS = ALL_REGIONS
-    const NOTICE_ID = 'dsh-area-tab-shortcuts-notice'
+    const NOTICE_ID = 'dsh-shortcuts-x-notice'
     let noticeTimer = null
 
     const EN = {

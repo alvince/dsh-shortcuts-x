@@ -1,5 +1,5 @@
 {
-  "name": "dsh-area-tab-shortcuts",
+  "name": "dsh-shortcuts-x",
   "version": "0.1.0",
   "private": true,
   "description": "Keyboard shortcuts for switching top-level DSH areas and the tabs in the current area, with conversation input focus restoration after the right sidebar collapses.",
