@@ -13,27 +13,54 @@ window.__ModuleLoader__.load({
     const NS = 'dshAreaTabShortcuts'
     const AREA_ORDER = ['left', 'conversation', 'right']
     const ALL_REGIONS = ['page', 'editable', 'terminal']
+    const AREA_REGIONS = ['page', 'terminal']
+    const NOTICE_ID = 'dsh-area-tab-shortcuts-notice'
+    let noticeTimer = null
 
     const EN = {
-      'command.areaPrevious': 'Previous area',
-      'command.areaNext': 'Next area',
-      'command.tabPrevious': 'Previous tab',
-      'command.tabNext': 'Next tab',
+      'command.areaPrevious': 'Switch to previous area',
+      'command.areaNext': 'Switch to next area',
+      'command.tabPrevious': 'Switch to previous tab',
+      'command.tabNext': 'Switch to next tab',
       'reason.noSession': 'No active session',
-      'reason.noTabs': 'No tabs in this area',
+      'reason.noTabs': 'No other tab to switch to',
     }
 
     const ZH = {
-      'command.areaPrevious': '上一个区域',
-      'command.areaNext': '下一个区域',
-      'command.tabPrevious': '上一个标签页',
-      'command.tabNext': '下一个标签页',
+      'command.areaPrevious': '切换到上一个区域',
+      'command.areaNext': '切换到下一个区域',
+      'command.tabPrevious': '切换到上一个标签页',
+      'command.tabNext': '切换到下一个标签页',
       'reason.noSession': '当前没有活动会话',
-      'reason.noTabs': '当前区域没有可切换的标签页',
+      'reason.noTabs': '没有其他标签页可切换',
     }
 
     function isElement(value) {
       return value !== null && typeof value === 'object' && typeof value.closest === 'function'
+    }
+
+    /** Show a short-lived status notice for a blocked shortcut; the framework discards `reason`. */
+    function showNotice(doc, message) {
+      if (doc === undefined || doc === null || typeof doc.createElement !== 'function' || doc.body === null) return
+      let notice = doc.getElementById(NOTICE_ID)
+      if (notice === null) {
+        notice = doc.createElement('div')
+        notice.id = NOTICE_ID
+        notice.setAttribute('role', 'status')
+        notice.setAttribute('aria-live', 'polite')
+        notice.style.cssText = 'position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:2147483647;'
+          + 'padding:8px 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);'
+          + 'background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);font-size:12px;'
+          + 'line-height:18px;pointer-events:none;transition:opacity 150ms;opacity:0;'
+        doc.body.appendChild(notice)
+      }
+      notice.textContent = message
+      notice.style.opacity = '1'
+      clearTimeout(noticeTimer)
+      noticeTimer = setTimeout(() => {
+        notice.style.opacity = '0'
+        noticeTimer = setTimeout(() => { notice.remove() }, 150)
+      }, 2200)
     }
 
     /** Locate the three top-level column elements from the rightbar anchor. */
@@ -188,16 +215,17 @@ window.__ModuleLoader__.load({
         id: previous ? 'area.previous' : 'area.next',
         label: () => t(previous ? 'command.areaPrevious' : 'command.areaNext'),
         aliases: previous
-          ? ['area', 'previous area', 'focus previous area']
-          : ['area', 'next area', 'focus next area'],
+          ? ['area', 'previous area', 'focus previous area', 'sidebar', 'panel', 'conversation', 'left sidebar', 'right sidebar']
+          : ['area', 'next area', 'focus next area', 'sidebar', 'panel', 'conversation', 'left sidebar', 'right sidebar'],
         defaults: areaDefaults(direction),
-        regions: ALL_REGIONS,
+        regions: AREA_REGIONS,
         modals: [],
         resolve(context) {
           const doc = document
           const current = areaOf(doc, context.target)
           const destination = AREA_ORDER[(AREA_ORDER.indexOf(current) + direction + AREA_ORDER.length) % AREA_ORDER.length]
           if (destination === 'right' && ctx.sidebarRight.mounted.getSnapshot() === undefined) {
+            showNotice(doc, t('reason.noSession'))
             return { status: 'blocked', reason: t('reason.noSession') }
           }
           return { status: 'handled', run: () => { switchArea(ctx, destination) } }
@@ -211,20 +239,29 @@ window.__ModuleLoader__.load({
         id: previous ? 'tab.previous' : 'tab.next',
         label: () => t(previous ? 'command.tabPrevious' : 'command.tabNext'),
         aliases: previous
-          ? ['tab', 'previous tab', 'switch tab']
-          : ['tab', 'next tab', 'switch tab'],
+          ? ['tab', 'previous tab', 'switch tab', 'switch to previous tab', 'previous view', 'previous conversation tab', 'previous sidebar tab']
+          : ['tab', 'next tab', 'switch tab', 'switch to next tab', 'next view', 'next conversation tab', 'next sidebar tab'],
         defaults: tabDefaults(direction),
         regions: ALL_REGIONS,
         modals: [],
         resolve(context) {
           const doc = document
           const area = areaOf(doc, context.target)
-          if (area === 'left') return { status: 'blocked', reason: t('reason.noTabs') }
+          if (area === 'left') {
+            showNotice(doc, t('reason.noTabs'))
+            return { status: 'blocked', reason: t('reason.noTabs') }
+          }
           const tabs = area === 'conversation' ? conversationTabs(doc) : rightSidebarTabs(doc, ctx, context.target)
-          if (tabs.length < 2) return { status: 'blocked', reason: t('reason.noTabs') }
+          if (tabs.length < 2) {
+            showNotice(doc, t('reason.noTabs'))
+            return { status: 'blocked', reason: t('reason.noTabs') }
+          }
           const currentIndex = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true')
           const target = tabs[stepIndex(currentIndex, tabs.length, direction)]
-          if (target === undefined) return { status: 'blocked', reason: t('reason.noTabs') }
+          if (target === undefined) {
+            showNotice(doc, t('reason.noTabs'))
+            return { status: 'blocked', reason: t('reason.noTabs') }
+          }
           return {
             status: 'handled',
             run: () => {
@@ -245,21 +282,33 @@ window.__ModuleLoader__.load({
       if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return () => {}
       const doc = document
       let wasExpanded = ctx.sidebarRight.isExpanded()
+      let wasSession = ctx.sidebarRight.mounted.getSnapshot()
+      let focusWasInRightArea = areaOf(doc, doc.activeElement) === 'right'
+      const onFocusIn = (event) => {
+        focusWasInRightArea = areaOf(doc, event.target) === 'right'
+      }
       const observer = new MutationObserver(() => {
         const expanded = ctx.sidebarRight.isExpanded()
-        if (wasExpanded && !expanded) {
+        const session = ctx.sidebarRight.mounted.getSnapshot()
+        if (wasExpanded && !expanded && focusWasInRightArea && session === wasSession) {
           const active = doc.activeElement
           const lost = active === null || active === doc.body || active === doc.documentElement || active.isConnected === false
           if (lost) focusConversationInput(ctx)
         }
         wasExpanded = expanded
+        wasSession = session
+        if (!expanded) focusWasInRightArea = false
       })
       observer.observe(doc.documentElement, {
         subtree: true,
         attributes: true,
         attributeFilter: ['data-sidebar-right-open'],
       })
-      return () => { observer.disconnect() }
+      doc.addEventListener('focusin', onFocusIn, true)
+      return () => {
+        observer.disconnect()
+        doc.removeEventListener('focusin', onFocusIn, true)
+      }
     }
 
     function apply(ctx) {

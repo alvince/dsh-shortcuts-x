@@ -52,11 +52,11 @@ function test_apply_registers_four_global_commands_with_expected_defaults() {
   for (const command of commands) {
     assert.equal(typeof command.label(), 'string')
     assert.ok(command.label().length > 0)
-    assert.deepEqual(command.regions, ['page', 'editable', 'terminal'])
     assert.deepEqual(command.modals, [])
   }
 
   const area = commands.filter((command) => command.id.startsWith('area.'))
+  for (const command of area) assert.deepEqual(command.regions, ['page', 'terminal'])
   for (const command of area) {
     assert.deepEqual(Object.keys(command.defaults).sort(), ['desktop:macos', 'desktop:windows'])
   }
@@ -64,6 +64,7 @@ function test_apply_registers_four_global_commands_with_expected_defaults() {
   assert.deepEqual(commands[1].defaults['desktop:windows'], { code: 'ArrowRight', modifiers: ['alt'] })
 
   const tab = commands.filter((command) => command.id.startsWith('tab.'))
+  for (const command of tab) assert.deepEqual(command.regions, ['page', 'editable', 'terminal'])
   for (const command of tab) {
     assert.equal(Object.hasOwn(command.defaults, 'web:linux'), false)
     for (const profile of ['desktop:macos', 'desktop:windows', 'desktop:linux', 'web:macos', 'web:windows']) {
@@ -115,7 +116,72 @@ test('test_area_of_classifies_the_three_top_level_columns', test_area_of_classif
 function test_focus_restorer_watches_rightbar_open_attribute() {
   assert.match(source, /attributeFilter: \['data-sidebar-right-open'\]/)
   assert.match(source, /wasExpanded && !expanded/)
+  assert.match(source, /focusWasInRightArea/)
   assert.match(source, /ctx\.conversation\.input\.for\(binding\.ctx\)\.focus\(\)/)
 }
 
 test('test_focus_restorer_watches_rightbar_open_attribute', test_focus_restorer_watches_rightbar_open_attribute)
+
+function test_focus_restorer_only_restores_after_right_area_focus_was_lost() {
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document')
+  const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'MutationObserver')
+  const listeners = new Map()
+  const rightElement = { closest: (selector) => (selector.includes('data-rightbar-col') ? rightElement : null) }
+  const doc = {
+    body: {},
+    documentElement: {},
+    activeElement: rightElement,
+    querySelector: () => null,
+    getElementById: () => null,
+    addEventListener: (type, listener) => listeners.set(type, listener),
+    removeEventListener: (type) => listeners.delete(type),
+  }
+  let observerCallback
+  class FakeMutationObserver {
+    constructor(callback) { observerCallback = callback }
+    observe() {}
+    disconnect() {}
+  }
+  let expanded = true
+  let focusCount = 0
+  const plugin = loadPlugin()
+  const ctx = {
+    locale: { register: () => () => {}, bind: () => (key) => key },
+    shortcuts: { register: () => () => {} },
+    effect: (callback) => { callback(); return () => {} },
+    sidebarRight: {
+      mounted: { getSnapshot: () => 'session-1' },
+      isExpanded: () => expanded,
+      toggleExpanded() {},
+    },
+    layout: { toggleSidebar() {} },
+    sessions: { binding: () => ({ ctx: {} }) },
+    conversation: { input: { for: () => ({ focus: () => { focusCount += 1 } }) } },
+  }
+  try {
+    globalThis.document = doc
+    globalThis.MutationObserver = FakeMutationObserver
+    plugin.apply(ctx)
+    listeners.get('focusin')({ target: rightElement })
+    expanded = false
+    doc.activeElement = doc.body
+    observerCallback()
+    assert.equal(focusCount, 1)
+
+    focusCount = 0
+    expanded = true
+    observerCallback()
+    listeners.get('focusin')({ target: doc.body })
+    expanded = false
+    doc.activeElement = doc.body
+    observerCallback()
+    assert.equal(focusCount, 0)
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document
+    else Object.defineProperty(globalThis, 'document', previousDocument)
+    if (previousObserver === undefined) delete globalThis.MutationObserver
+    else Object.defineProperty(globalThis, 'MutationObserver', previousObserver)
+  }
+}
+
+test('test_focus_restorer_only_restores_after_right_area_focus_was_lost', test_focus_restorer_only_restores_after_right_area_focus_was_lost)

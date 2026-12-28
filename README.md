@@ -11,17 +11,17 @@
 | 上一个标签页 `tab.previous` | macOS：`Command+Shift+[`；Windows / Linux：`Ctrl+Shift+[` | `desktop:macos`、`desktop:windows`、`desktop:linux`、`web:macos`、`web:windows` |
 | 下一个标签页 `tab.next` | macOS：`Command+Shift+]`；Windows / Linux：`Ctrl+Shift+]` | 与上一行相同 |
 
-区域按 **左侧边栏 → 对话 → 右侧边栏** 的顺序排列，首尾循环：从右侧边栏按「下一个区域」回到左侧边栏，从左侧边栏按「上一个区域」到右侧边栏。焦点落在目标区域里可继续操作的位置：
+区域按 **左侧边栏 → 对话 → 右侧边栏** 的顺序排列，首尾循环：从右侧边栏按「下一个区域」回到左侧边栏，从左侧边栏按「上一个区域」到右侧边栏。区域快捷键只在页面与终端区域生效，不接管可编辑的输入框（在输入框里 `Option+←/→` 仍是按词移动光标）。焦点落在目标区域里可继续操作的位置：
 
 - 对话：当前会话的输入框（带上次的光标位置）；
 - 左侧边栏：当前选中的导航项，没有时落在侧边栏开关上（侧边栏折叠时先展开）；
 - 右侧边栏：当前活动的 dock 面板（右侧边栏折叠时先展开）。
 
-标签页快捷键只处理当前区域里实际可见的标签页，首尾循环。对话区的标签页是标题栏下的 Chat / Trajectory / Git 等页签，右侧边栏的标签页是面板顶部的 tab 条。左侧边栏没有标签页，当前区域不足两个标签页时命令会提示。
+标签页快捷键只处理当前区域里实际可见的标签页，首尾循环。对话区的标签页是标题栏下的 Chat / Trajectory / Git 等页签，右侧边栏的标签页是面板顶部的 tab 条。左侧边栏没有标签页；当前区域不足两个标签页时会在页面底部短暂提示。
 
 ## 焦点恢复
 
-右侧边栏本来处于展开状态、随后被收起时（包括 DSH 自带的 `sidebar.right.toggle` 快捷键），面板的 `useLayoutEffect` 会把其中的焦点清掉，焦点落到 `document.body`。插件观察 `[data-sidebar-right-open]` 的变化，只在「展开 → 收起」且焦点确实丢失时，调用当前会话的 `SessionInput.focus()`，把键盘交回对话输入框并恢复它上次的光标位置。焦点还在别处时不会抢占。
+右侧边栏本来处于展开状态、随后被收起时（包括 DSH 自带的 `sidebar.right.toggle` 快捷键），面板的 `useLayoutEffect` 会把其中的焦点清掉，焦点落到 `document.body`。插件观察 `[data-sidebar-right-open]` 的变化，只在「展开 → 收起」、收起前焦点位于右侧边栏内、且焦点确实丢失时，调用当前会话的 `SessionInput.focus()`，把键盘交回对话输入框并恢复它上次的光标位置。其它来源的收起或焦点还在别处时不会抢占。
 
 ## 平台限制
 
@@ -34,7 +34,7 @@ DSH 的快捷键校验器在非桌面 macOS / Windows profile 上把方向键列
 
 ## 设置
 
-在 DSH 的快捷键设置页可以搜索 `Previous area`、`Next area`、`Previous tab`、`Next tab`（中文界面为「上一个区域」「下一个区域」「上一个标签页」「下一个标签页」），也可以按上面的命令 ID 修改或清除当前 profile 的绑定。
+在 DSH 的快捷键设置页可以搜索 `Switch to previous area`、`Switch to next area`、`Switch to previous tab`、`Switch to next tab`（中文界面为「切换到上一个区域」「切换到下一个区域」「切换到上一个标签页」「切换到下一个标签页」），也可以搜索 `sidebar`、`panel`、`conversation`，或按上面的命令 ID 修改或清除当前 profile 的绑定。
 
 ## 安装
 
